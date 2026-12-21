@@ -1,6 +1,6 @@
 {
   "name": "playwright-dynamic-tagger-plugin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Playwright plugin that automatically assigns dynamic tags to tests based on execution results and rewrites source files to persist them",
   "keywords": [
     "playwright",
