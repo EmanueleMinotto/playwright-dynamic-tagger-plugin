@@ -1,3 +1,4 @@
+import { partitionTagElements } from './array.js';
 import type { Region } from './parser.js';
 
 export interface TagUpdateResult {
@@ -103,8 +104,9 @@ function replaceTagKey(
   if (!afterColon.startsWith('[')) return { source, tagArrayEmpty: false, objectEmpty: false };
 
   const arrayEnd = findArrayEnd(obj, trimmed);
-  const existingTags = parseTagArray(obj.slice(trimmed, arrayEnd));
-  const finalTags = [...existingTags.filter(t => !t.startsWith(`${prefix}:`)), ...newPrefixedTags];
+  const { kept, managed } = partitionTagElements(obj.slice(trimmed, arrayEnd), prefix);
+  if (managed.join('\n') === newPrefixedTags.join('\n')) return { source, tagArrayEmpty: false, objectEmpty: false };
+  const finalTags = [...kept, ...newPrefixedTags.map(t => `'${t}'`)];
 
   if (finalTags.length === 0) {
     const updatedObj = removeTagKey(obj, tagKeyMatch.index, arrayEnd);
@@ -115,7 +117,7 @@ function replaceTagKey(
     };
   }
 
-  const updatedObj = obj.slice(0, trimmed) + formatTagArray(finalTags) + obj.slice(arrayEnd);
+  const updatedObj = obj.slice(0, trimmed) + `[${finalTags.join(', ')}]` + obj.slice(arrayEnd);
   return {
     source: source.slice(0, objRegion.start) + updatedObj + source.slice(objRegion.end),
     tagArrayEmpty: false,

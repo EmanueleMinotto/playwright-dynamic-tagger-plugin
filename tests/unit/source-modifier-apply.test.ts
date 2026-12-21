@@ -72,6 +72,26 @@ describe('applyTagUpdate — Pattern D (options with mixed tags)', () => {
   });
 });
 
+describe('applyTagUpdate — Pattern E (tags that are not string literals)', () => {
+  it('keeps identifiers and member expressions when adding managed tags', () => {
+    const src = "test('name', { tag: [Priority.P2, SMOKE, '@manual'] }, async () => {})";
+    expect(applyTagUpdate(src, 1, 1, ['@auto:slow'], prefix))
+      .toBe("test('name', { tag: [Priority.P2, SMOKE, '@manual', '@auto:slow'] }, async () => {})");
+  });
+
+  it('keeps identifiers when managed tags become empty', () => {
+    const src = "test('name', { tag: [Priority.P2, '@auto:old'] }, async () => {})";
+    expect(applyTagUpdate(src, 1, 1, [], prefix)).toBe("test('name', { tag: [Priority.P2] }, async () => {})");
+  });
+
+  it('leaves the source untouched when the managed tags do not change', () => {
+    const src = "test('name', {\n  tag: [\n    Priority.P2,\n    '@auto:slow',\n  ],\n}, async () => {})";
+    expect(applyTagUpdate(src, 1, 1, ['@auto:slow'], prefix)).toBe(src);
+    const noManaged = "test('name', {\n  tag: [Priority.P2, App.TFM],\n}, async () => {})";
+    expect(applyTagUpdate(noManaged, 1, 1, [], prefix)).toBe(noManaged);
+  });
+});
+
 describe('applyTagUpdate — multi-line sources', () => {
   it('finds the correct test on line 3', () => {
     const src = [
